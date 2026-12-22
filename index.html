@@ -24,12 +24,17 @@
     </section>
 
     <h2 id="katalog">Katalog</h2>
+    <input id="cari" type="search" placeholder="Cari nama atau kod, contoh: S12">
+    <div id="kategori" class="pilihan"></div>
     <div id="senarai" class="grid"></div>
+    <p class="nota">Untuk custom order, harga mengikut hasil siap.</p>
 
     <h2>Custom Bouquet</h2>
     <form id="custom" class="kad">
       <label>Bajet (RM)<input name="bajet" inputmode="decimal"></label>
-      <label>Warna bunga<input name="warna"></label>
+      <p>Pilih warna (boleh lebih daripada satu):</p>
+      <img src="warna.jpg" alt="Carta warna 01 hingga 25" class="carta" loading="lazy">
+      <div id="warna" class="pilihan"></div>
       <label>Jenis bunga<input name="jenis"></label>
       <label>Nota pelanggan<textarea name="nota"></textarea></label>
       <button class="btn wa">Tempah via WhatsApp</button>
@@ -69,6 +74,7 @@
     <p>FA Petals Gallery · WhatsApp +60176450729</p>
     <a href="#admin">Admin</a>
   </footer>
+  <script src="data.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
