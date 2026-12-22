@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FA Petals Gallery</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a href="#kedai" class="brand">
+      <img src="logo.png" alt="" onerror="this.remove()">
+      FA Petals Gallery
+    </a>
+    <a href="#troli" class="btn kecil">🛒 <span id="bil">0</span></a>
+  </header>
+
+  <main id="kedai">
+    <section class="hero">
+      <h1>Bunga cantik untuk detik istimewa 🌸</h1>
+      <p>Penghantaran ke seluruh Semenanjung Malaysia.</p>
+      <a href="#katalog" class="btn">Lihat produk</a>
+    </section>
+
+    <h2 id="katalog">Katalog</h2>
+    <div id="senarai" class="grid"></div>
+
+    <h2>Custom Bouquet</h2>
+    <form id="custom" class="kad">
+      <label>Bajet (RM)<input name="bajet" inputmode="decimal"></label>
+      <label>Warna bunga<input name="warna"></label>
+      <label>Jenis bunga<input name="jenis"></label>
+      <label>Nota pelanggan<textarea name="nota"></textarea></label>
+      <button class="btn wa">Tempah via WhatsApp</button>
+    </form>
+
+    <h2 id="troli">Troli</h2>
+    <div id="isiTroli" class="kad"></div>
+
+    <h2>Checkout</h2>
+    <form id="checkout" class="kad" novalidate>
+      <label>Nama anda<input name="nama" autocomplete="name"></label>
+      <label>No. telefon anda<input name="telefon" type="tel"></label>
+      <label>Cara terima
+        <select name="cara">
+          <option value="delivery">Delivery</option>
+          <option value="pickup">Self-pickup</option>
+        </select>
+      </label>
+      <label>Tarikh<input name="tarikh" type="date"></label>
+      <div id="alamatBox">
+        <label>Nama penerima<input name="penerima"></label>
+        <label>Telefon penerima<input name="telPenerima" type="tel"></label>
+        <label>Alamat penuh<textarea name="alamat"></textarea></label>
+        <label>Poskod<input name="poskod" inputmode="numeric" maxlength="5"></label>
+        <label>Negeri<select name="negeri"></select></label>
+      </div>
+      <div id="ringkasan"></div>
+      <p class="nota">Tiada bayaran dibuat di website ini. Pesanan disahkan melalui WhatsApp.</p>
+      <p id="ralat" role="alert"></p>
+      <button class="btn wa">Hantar pesanan via WhatsApp</button>
+    </form>
+  </main>
+
+  <main id="admin" hidden></main>
+
+  <footer>
+    <p>FA Petals Gallery · WhatsApp +60176450729</p>
+    <a href="#admin">Admin</a>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
