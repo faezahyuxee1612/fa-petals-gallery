@@ -76,3 +76,17 @@ header, footer { background: #fbe4ea url("data:image/svg+xml,%3Csvg%20xmlns%3D%2
 .brand, .ikon, nav, footer > * { text-shadow: 0 0 6px #fbe4ea, 0 0 3px #fbe4ea; }
 .sempit, .butiran > div:last-child { background: #fffaf4e6; border-radius: 20px; padding: 14px; }
 main > h1, main > h2 { width: fit-content; background: #fffaf4e6; border-radius: 99px; padding: 2px 14px; }
+
+/* Kalendar dan dashboard kewangan */
+.kalendar { background: #fff; border: 1px solid #e9bfce; border-radius: 16px; padding: 10px; margin-bottom: 14px; }
+.hari { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; margin-top: 8px; }
+.hari button { border: 1px solid #f0c9d5; background: #fff; border-radius: 10px; padding: 9px 0; font: inherit; font-size: 14px; color: inherit; cursor: pointer; }
+.hari button:disabled { opacity: .3; cursor: default; }
+.hari button.penuh-hari { background: #f4b8bc; text-decoration: line-through; opacity: 1; }
+.hari button.dipilih { background: #2b2226; color: #fff; }
+.ikon:disabled { opacity: .3; }
+.untung { color: #17693f; }
+.gulung { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #f0d3dc; }
+.jumlah span:last-child { white-space: nowrap; }
