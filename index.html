@@ -9,72 +9,25 @@
 </head>
 <body>
   <header>
-    <a href="#kedai" class="brand">
-      <img src="logo.png" alt="" onerror="this.remove()">
-      FA Petals Gallery
-    </a>
-    <a href="#troli" class="btn kecil">🛒 <span id="bil">0</span></a>
+    <div class="atas">
+      <button id="bahasa" class="ikon" type="button"></button>
+      <a href="#/" class="brand"><img src="logo.png" alt="Logo FA Petals Gallery" onerror="this.remove()"><span>FA Petals Gallery</span></a>
+      <div class="kanan">
+        <a href="#/search" class="ikon" aria-label="Search">🔍</a>
+        <button id="bukaTroli" class="ikon" type="button" aria-label="Cart">👜<b id="bil">0</b></button>
+      </div>
+    </div>
+    <nav id="menu"></nav>
   </header>
 
-  <main id="kedai">
-    <section class="hero">
-      <h1>Bunga cantik untuk detik istimewa 🌸</h1>
-      <p>Penghantaran ke seluruh Semenanjung Malaysia.</p>
-      <a href="#katalog" class="btn">Lihat produk</a>
-    </section>
+  <main id="halaman"></main>
 
-    <h2 id="katalog">Katalog</h2>
-    <input id="cari" type="search" placeholder="Cari nama atau kod, contoh: S12">
-    <div id="kategori" class="pilihan"></div>
-    <div id="senarai" class="grid"></div>
-    <p class="nota">Untuk custom order, harga mengikut hasil siap.</p>
+  <div id="tirai" hidden></div>
+  <aside id="laci" hidden></aside>
 
-    <h2>Custom Bouquet</h2>
-    <form id="custom" class="kad">
-      <label>Bajet (RM)<input name="bajet" inputmode="decimal"></label>
-      <p>Pilih warna (boleh lebih daripada satu):</p>
-      <img src="warna.jpg" alt="Carta warna 01 hingga 25" class="carta" loading="lazy">
-      <div id="warna" class="pilihan"></div>
-      <label>Jenis bunga<input name="jenis"></label>
-      <label>Nota pelanggan<textarea name="nota"></textarea></label>
-      <button class="btn wa">Tempah via WhatsApp</button>
-    </form>
-
-    <h2 id="troli">Troli</h2>
-    <div id="isiTroli" class="kad"></div>
-
-    <h2>Checkout</h2>
-    <form id="checkout" class="kad" novalidate>
-      <label>Nama anda<input name="nama" autocomplete="name"></label>
-      <label>No. telefon anda<input name="telefon" type="tel"></label>
-      <label>Cara terima
-        <select name="cara">
-          <option value="delivery">Delivery</option>
-          <option value="pickup">Self-pickup</option>
-        </select>
-      </label>
-      <label>Tarikh<input name="tarikh" type="date"></label>
-      <div id="alamatBox">
-        <label>Nama penerima<input name="penerima"></label>
-        <label>Telefon penerima<input name="telPenerima" type="tel"></label>
-        <label>Alamat penuh<textarea name="alamat"></textarea></label>
-        <label>Poskod<input name="poskod" inputmode="numeric" maxlength="5"></label>
-        <label>Negeri<select name="negeri"></select></label>
-      </div>
-      <div id="ringkasan"></div>
-      <p class="nota">Tiada bayaran dibuat di website ini. Pesanan disahkan melalui WhatsApp.</p>
-      <p id="ralat" role="alert"></p>
-      <button class="btn wa">Hantar pesanan via WhatsApp</button>
-    </form>
-  </main>
-
-  <main id="admin" hidden></main>
-
-  <footer>
-    <p>FA Petals Gallery · WhatsApp +60176450729</p>
-    <a href="#admin">Admin</a>
-  </footer>
+  <footer id="kaki"></footer>
   <script src="data.js"></script>
+  <script src="tracking.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
