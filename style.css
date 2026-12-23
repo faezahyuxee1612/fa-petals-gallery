@@ -90,3 +90,10 @@ main > h1, main > h2 { width: fit-content; background: #fffaf4e6; border-radius:
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #f0d3dc; }
 .jumlah span:last-child { white-space: nowrap; }
+
+/* Ready stock, custom order, ulasan */
+.label { display: inline-block; font-size: 11px; background: #fbe4ea; border-radius: 99px; padding: 2px 8px; }
+.bintang { color: #c98a1b; letter-spacing: 2px; }
+details .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pilih-item { font-size: 12px; margin: 0; }
+a.ikon { text-decoration: none; }
