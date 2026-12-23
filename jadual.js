@@ -1,5 +1,12 @@
-// Jadual tempahan (boleh dibaca umum). awal = hari notis minimum, tutup = tarikh penuh/cuti.
+// Jadual tempahan (boleh dibaca umum)
 const JADUAL = {
- "awal": 1,
- "tutup": []
+ "awal": 3,
+ "tutup": [
+  "2026-12-23",
+  "2026-12-24",
+  "2026-12-25",
+  "2026-12-26",
+  "2026-12-27",
+  "2026-12-28"
+ ]
 };
