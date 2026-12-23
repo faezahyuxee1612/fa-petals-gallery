@@ -21,7 +21,7 @@ function ringkasBulan(b) {
 
 function lukisKos() {
   const q = kewCari.toLowerCase();
-  const list = TETAPAN.produk.filter(p => q ? `${p.kod} ${p.nama} ${p.kat}`.toLowerCase().includes(q) : kew.kos[p.kod] !== undefined).slice(0, 30);
+  const list = [...drafStok.data, ...TETAPAN.produk].filter(p => q ? `${p.kod} ${p.nama} ${p.kat}`.toLowerCase().includes(q) : kew.kos[p.kod] !== undefined).slice(0, 30);
   $("#senaraiKos").innerHTML = list.map(p => {
     const k = kew.kos[p.kod];
     return `<div class="kad"><b>${esc(p.kod)}</b> · ${esc(p.nama)}<br><small>${t("Harga jual", "Selling price")}: ${rm(p.harga)}${k !== undefined ? ` · ${t("Untung seunit", "Profit per unit")}: ${duit(p.harga - k)}` : ""}</small>
@@ -69,7 +69,7 @@ function kewangan() {
       <label>${t("Tarikh jualan", "Sale date")}<input type="date" name="tarikh" value="${kini}"></label>
       <label>${t("No. pesanan (pilihan)", "Order no. (optional)")}<input name="no"></label>
       <label>${t("Kod item, atau nama untuk custom", "Item code, or a name for custom work")}<input name="kod" list="senaraiKod"></label>
-      <datalist id="senaraiKod">${TETAPAN.produk.map(p => `<option value="${esc(p.kod)}">${esc(p.nama)}</option>`).join("")}</datalist>
+      <datalist id="senaraiKod">${[...drafStok.data, ...TETAPAN.produk].map(p => `<option value="${esc(p.kod)}">${esc(p.nama)}</option>`).join("")}</datalist>
       <div class="dua"><label>${t("Kuantiti", "Quantity")}<input name="qty" inputmode="numeric" value="1"></label><label>${t("Harga seunit", "Unit price")}<input name="harga" inputmode="decimal" placeholder="${t("ikut katalog", "from catalogue")}"></label></div>
       <label>${t("Kos seunit (custom sahaja)", "Unit cost (custom only)")}<input name="kos" inputmode="decimal"></label>
       <button type="button" class="btn putih penuh" data-k="tambahbaris">+ ${t("Tambah item", "Add item")}</button>
@@ -103,7 +103,7 @@ function kewangan() {
 
 const semulaKew = () => { const y = scrollY; $("#halaman").innerHTML = kewangan(); lukisKos(); lukisBarisJual(); scrollTo(0, y); };
 const barisItem = (kod, qty, harga, kos) => {
-  const p = TETAPAN.produk.find(x => x.kod.toLowerCase() === kod.toLowerCase());
+  const p = [...TETAPAN.produk, ...stokAsal].find(x => x.kod.toLowerCase() === kod.toLowerCase());
   const k = p ? kew.kos[p.kod] ?? null : kos;
   return { kod: p ? p.kod : "CUSTOM", nama: p ? p.nama : kod, qty, harga: harga ?? (p ? p.harga : null), kos: k };
 };
@@ -153,7 +153,7 @@ document.addEventListener("change", e => {
     if (v === "") delete kew.kos[el.dataset.kos]; else kew.kos[el.dataset.kos] = nombor(v);
     simpanKew();
     el.closest(".kad").querySelector("small").textContent = (() => {
-      const p = cariItem(el.dataset.kos) || { harga: 0 };
+      const p = cariItem(el.dataset.kos) || drafStok.data.find(x => x.kod === el.dataset.kos) || { harga: 0 };
       return `${t("Harga jual", "Selling price")}: ${rm(p.harga)}${v !== "" ? ` · ${t("Untung seunit", "Profit per unit")}: ${duit(p.harga - nombor(v))}` : ""}`;
     })();
   }
