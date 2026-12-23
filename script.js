@@ -34,9 +34,10 @@ const tx = s => bahasa === "en" ? (EN[s] || s.replace("Bear Graduasi", "Graduati
 /* ---------- Data dan troli ---------- */
 let troli = baca("fa_troli", {}); // { kod: kuantiti }
 let catatan = baca("fa_catatan", "");
-const cariItem = kod => TETAPAN.produk.find(p => p.kod === kod);
+const cariItem = kod => TETAPAN.produk.find(p => p.kod === kod) || stokAsal.find(p => p.kod === kod);
+const had = p => p.stok === undefined ? 99 : p.stok;
 const kategori = data => [...new Set(data.map(p => p.kat))];
-const senaraiTroli = () => Object.keys(troli).map(k => ({ ...cariItem(k), qty: troli[k] })).filter(p => p.kod);
+const senaraiTroli = () => Object.keys(troli).map(k => { const p = cariItem(k); return p && { ...p, qty: Math.min(troli[k], had(p)) }; }).filter(p => p && p.qty > 0);
 const jumlahProduk = () => senaraiTroli().reduce((s, p) => s + p.harga * p.qty, 0);
 
 function gambar(p) {
@@ -80,25 +81,30 @@ function utama() {
       <a class="btn" href="#/c/${encodeURIComponent(kategori(TETAPAN.produk)[0])}">${t("Lihat bouquet", "Shop bouquets")}</a>
       <a class="btn putih" href="#/custom">${t("Custom bouquet", "Custom bouquet")}</a>
     </section>
-    <h2>${t("Pilihan kami", "Featured")}</h2>
+    <h2>Ready Stock</h2>
+    ${senaraiStok(stokAsal.filter(p => p.stok > 0).slice(0, 4))}
+    <p><a href="#/ready">${t("Lihat semua", "View all")} →</a></p>
+    <h2>Pre-order</h2>
     <div class="grid">${contoh.map(kad).join("")}</div>
+    <p><a href="#/preorder">${t("Lihat semua", "View all")} →</a></p>
     <h2>${t("Cara order", "How to order")}</h2>
     <ol class="langkah">
-      <li>${t("Pilih item dan masukkan ke troli.", "Pick your items and add them to the cart.")}</li>
-      <li>${t("Isi tarikh, cara terima dan alamat.", "Fill in the date, delivery method and address.")}</li>
-      <li>${t("Hantar pesanan melalui WhatsApp. Kami sahkan jumlah dan beri maklumat bayaran.", "Send your order on WhatsApp. We confirm the total and share payment details.")}</li>
-      <li>${t("Hantar resit. Untuk pos, semak status di Jejak Pesanan.", "Send your receipt. For postage, check the status under Track Order.")}</li>
-    </ol>`;
+      <li>${t("Pilih design daripada katalog atau bina custom bouquet.", "Pick a design from the catalogue or build a custom bouquet.")}</li>
+      <li>${t("Pilih tarikh dan isi maklumat.", "Choose a date and fill in your details.")}</li>
+      <li>${t("Kedai sahkan harga, kemudian bayar deposit.", "The shop confirms the price, then you pay the deposit.")}</li>
+      <li>${t("Hantar resit melalui WhatsApp.", "Send your receipt on WhatsApp.")}</li>
+    </ol>
+    ${kandunganAsal.ulasan.length ? `<h2>${t("Kata pelanggan", "Kind words")}</h2>${kandunganAsal.ulasan.slice(0, 3).map(kadUlasan).join("")}<p><a href="#/reviews">${t("Lihat semua ulasan", "View all reviews")} →</a></p>` : ""}`;
 }
 
 function katalog(kat) {
-  return `<h1>${esc(tx(kat))}</h1><div class="grid">${TETAPAN.produk.filter(p => p.kat === kat).map(kad).join("")}</div>
+  return `<p><a href="#/preorder">‹ Pre-order</a></p><h1>${esc(tx(kat))}</h1><div class="grid">${TETAPAN.produk.filter(p => p.kat === kat).map(kad).join("")}</div>
     <p class="nota">${t("Untuk custom order, harga mengikut hasil siap.", "For custom orders, the price depends on the finished product.")}</p>`;
 }
 
 function hasilCarian(q) {
   const s = q.trim().toLowerCase();
-  const list = s ? TETAPAN.produk.filter(p => `${p.kod} ${p.nama} ${tx(p.nama)}`.toLowerCase().includes(s)) : [];
+  const list = s ? [...stokAsal, ...TETAPAN.produk].filter(p => `${p.kod} ${p.nama} ${tx(p.nama)}`.toLowerCase().includes(s)) : [];
   return list.map(kad).join("") || (s ? `<p>${t("Tiada item dijumpai.", "No items found.")}</p>` : "");
 }
 const carian = () => `<h1>${t("Cari", "Search")}</h1><input id="cari" type="search" placeholder="${t("Nama atau kod, contoh: S12", "Name or code, e.g. S12")}"><p></p><div id="hasil" class="grid"></div>`;
@@ -113,28 +119,14 @@ function butiran(kod) {
       <small>FA Petals Gallery · ${esc(tx(p.kat))}</small>
       <h1>${esc(tx(p.nama))}</h1>
       <p class="harga">${rm(p.harga)}</p>
-      <p>${t("Kuantiti", "Quantity")}<br>${kira(p.kod, kuantiti, "qty")}</p>
+      <p><span class="label">${p.stok === undefined ? "Pre-order" : p.stok > 0 ? "Ready stock: " + p.stok : t("Habis", "Sold out")}</span></p>
+      ${had(p) ? `<p>${t("Kuantiti", "Quantity")}<br>${kira(p.kod, kuantiti, "qty")}</p>
       <button class="btn putih penuh" type="button" data-tambah="${esc(p.kod)}">${t("Masukkan ke troli", "Add to cart")}</button>
-      <button class="btn penuh" type="button" data-beli="${esc(p.kod)}">${t("Beli sekarang", "Buy it now")}</button>
+      <button class="btn penuh" type="button" data-beli="${esc(p.kod)}">${t("Beli sekarang", "Buy it now")}</button>` : ""}
       <a class="btn wa penuh" href="${esc(waUrl(tanya))}">${t("Order melalui WhatsApp", "Order on WhatsApp")}</a>
       <p>${esc(tx(p.info))}<br>${t("Kod item", "Item code")}: ${esc(p.kod)}</p>
       <p class="nota">${p.pos ? t("✓ Boleh dipos atau self-pickup.", "✓ Available for postage or self-pickup.") : t("Tidak boleh dipos. Self-pickup sahaja.", "Cannot be posted. Self-pickup only.")}</p>
     </div></div>`;
-}
-
-function custom() {
-  return `<div class="sempit"><h1>Custom Bouquet</h1>
-    <form id="custom" class="kad">
-      <label>${t("Bajet (RM)", "Budget (RM)")}<input name="bajet" inputmode="decimal"></label>
-      <p>${t("Pilih warna (boleh lebih daripada satu):", "Choose colours (more than one is fine):")}</p>
-      <img src="warna.jpg" alt="${t("Carta warna 01 hingga 25", "Colour chart 01 to 25")}" class="carta">
-      <div class="pilihan">${Array.from({ length: 25 }, (_, i) => String(i + 1).padStart(2, "0")).map(n => `<label><input type="checkbox" name="warna" value="${n}">${n}</label>`).join("")}</div>
-      <label>${t("Jenis bunga", "Flower type")}<input name="jenis"></label>
-      <label>${t("Nota", "Notes")}<textarea name="nota"></textarea></label>
-      <p>${t("Tarikh diperlukan", "Date needed")}</p>
-      ${kotakKalendar("pilih")}
-      <button class="btn wa penuh">${t("Tempah melalui WhatsApp", "Request on WhatsApp")}</button>
-    </form></div>`;
 }
 
 /* ---------- Checkout ---------- */
@@ -339,7 +331,8 @@ function admin() {
     <p>${t("Kosongkan jika mahu sahkan secara manual.", "Leave blank to confirm manually.")}</p>
     ${d.negeri.map((n, i) => `<div class="kad">${medan("negeri", i, "caj", esc(n.nama) + " (RM)", n.caj)}
       <label><input type="checkbox" data-jenis="negeri" data-i="${i}" data-kunci="buka" ${n.buka ? "checked" : ""}>${t("Penghantaran tersedia", "Shipping available")}</label></div>`).join("")}
-    <button class="btn penuh" type="button" data-muat="data">${t("Muat turun", "Download")} data.js</button></div>`;
+    <button class="btn penuh" type="button" data-muat="data">${t("Muat turun", "Download")} data.js</button>
+    ${adminLaman()}</div>`;
 }
 
 const nombor = s => Number(String(s).trim().replace(",", "."));
@@ -358,8 +351,8 @@ function lukisRangka() {
   $("#bahasa").textContent = t("EN", "BM");
   const kini = decodeURIComponent(location.hash);
   const link = (h, label) => `<a href="${esc(h)}" class="${kini === h || (h === "#/" && !kini) ? "aktif" : ""}">${esc(label)}</a>`;
-  $("#menu").innerHTML = link("#/", t("Utama", "Home")) + link("#/track", t("Jejak Pesanan", "Track Order")) + link("#/custom", "Custom") +
-    kategori(TETAPAN.produk).map(k => link("#/c/" + k, tx(k))).join("");
+  $("#menu").innerHTML = link("#/", t("Utama", "Home")) + link("#/ready", "Ready Stock") + link("#/preorder", "Pre-order") + link("#/custom", "Custom") +
+    link("#/reviews", t("Ulasan", "Reviews")) + link("#/faq", "FAQ") + link("#/terms", t("Terma", "Terms")) + link("#/track", t("Jejak Pesanan", "Track Order"));
   $("#kaki").innerHTML = `<p>FA Petals Gallery<br><a href="${waUrl("")}">WhatsApp +60176450729</a></p><a href="#admin">Admin</a>`;
 }
 
@@ -370,11 +363,12 @@ function papar() {
   const arg = baki.join("/");
   $("#halaman").innerHTML = h === "#admin" ? admin() : h === "#admin-kewangan" ? kewangan() :
     laman === "c" ? katalog(arg) : laman === "p" ? butiran(arg) : laman === "search" ? carian() :
-    laman === "custom" ? custom() : laman === "checkout" ? checkout() : laman === "order" ? pengesahan(arg) :
+    laman === "custom" ? custom() : laman === "ready" ? readyStock() : laman === "preorder" ? preorder() : laman === "reviews" ? ulasanHalaman() : laman === "faq" ? teksHalaman("faq", "FAQ") : laman === "terms" ? teksHalaman("terma", t("Terma & Syarat", "Terms & Conditions")) : laman === "checkout" ? checkout() : laman === "order" ? pengesahan(arg) :
     laman === "track" ? jejak() : utama();
   lukisRangka();
   lukisLaci();
   lukisRingkasan();
+  lukisCustom();
   if (h === "#admin") lukisItemAdmin();
   if (h === "#admin-kewangan") { lukisKos(); lukisBarisJual(); }
   lukisSemuaKalendar();
@@ -391,7 +385,7 @@ $("#bahasa").addEventListener("click", () => {
   const baru = $("#checkout") || $("#custom");
   if (baru) {
     isian.forEach(([k, v]) => { if (k === "warna") baru.querySelector(`[name="warna"][value="${v}"]`).checked = true; else baru.elements[k].value = v; });
-    lukisRingkasan(); lukisSemuaKalendar();
+    lukisRingkasan(); lukisCustom(); lukisSemuaKalendar();
   }
 });
 $("#bukaTroli").addEventListener("click", () => laci(true));
@@ -403,12 +397,12 @@ document.addEventListener("click", e => {
   const d = el.dataset;
   if (el.matches('a[href="#/checkout"]')) laci(false);
   if ("tutup" in d) laci(false);
-  if (d.qty) { kuantiti = Math.max(1, kuantiti + Number(d.qty)); papar(); }
-  if (d.ubah) { troli[d.kod] = Math.max(1, troli[d.kod] + Number(d.ubah)); lukisLaci(); lukisRingkasan(); }
+  if (d.qty) { kuantiti = Math.min(had(cariItem(d.kod)), Math.max(1, kuantiti + Number(d.qty))); papar(); }
+  if (d.ubah) { troli[d.kod] = Math.min(had(cariItem(d.kod)), Math.max(1, troli[d.kod] + Number(d.ubah))); lukisLaci(); lukisRingkasan(); }
   if (d.buang) { delete troli[d.buang]; lukisLaci(); if (location.hash === "#/checkout") papar(); }
   if (d.tambah || d.beli) {
     const kod = d.tambah || d.beli;
-    troli[kod] = (troli[kod] || 0) + kuantiti;
+    troli[kod] = Math.min(had(cariItem(kod)), (troli[kod] || 0) + kuantiti);
     lukisLaci();
     if (d.beli) location.hash = "#/checkout"; else laci(true);
   }
@@ -443,11 +437,6 @@ document.addEventListener("submit", e => {
   const f = e.target, v = Object.fromEntries(new FormData(f));
   if (f.id === "checkout") hantarPesanan(f);
   if (f.id === "jejak") $("#hasilJejak").innerHTML = hasilJejak(v.pesanan);
-  if (f.id === "custom") {
-    if (!tarikhKosong(v.tarikh)) return alert(t("Pilih tarikh yang masih kosong.", "Choose an available date."));
-    const warna = new FormData(f).getAll("warna").join(", ");
-    location.href = waUrl(`${t("Hai FA Petals Gallery! Saya ingin tempah custom bouquet.", "Hi FA Petals Gallery! I would like a custom bouquet.")}\n${t("Bajet", "Budget")}: RM ${v.bajet || "-"}\n${t("Warna (nombor carta)", "Colours (chart numbers)")}: ${warna || "-"}\n${t("Jenis bunga", "Flower type")}: ${v.jenis || "-"}\n${t("Tarikh", "Date")}: ${v.tarikh}\n${t("Nota", "Notes")}: ${v.nota || "-"}`);
-  }
   if (f.id === "borangJejak") {
     const id = v.pesanan.trim().toUpperCase();
     if (!id) return alert(t("Isi no. pesanan.", "Enter the order number."));
