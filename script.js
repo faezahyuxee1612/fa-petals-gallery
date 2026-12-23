@@ -131,6 +131,8 @@ function custom() {
       <div class="pilihan">${Array.from({ length: 25 }, (_, i) => String(i + 1).padStart(2, "0")).map(n => `<label><input type="checkbox" name="warna" value="${n}">${n}</label>`).join("")}</div>
       <label>${t("Jenis bunga", "Flower type")}<input name="jenis"></label>
       <label>${t("Nota", "Notes")}<textarea name="nota"></textarea></label>
+      <p>${t("Tarikh diperlukan", "Date needed")}</p>
+      ${kotakKalendar("pilih")}
       <button class="btn wa penuh">${t("Tempah melalui WhatsApp", "Request on WhatsApp")}</button>
     </form></div>`;
 }
@@ -154,7 +156,8 @@ function checkout() {
       <label><input type="radio" name="cara" value="pos" checked>📦 ${t("Pos", "Ship")}</label>
       <label><input type="radio" name="cara" value="pickup">📍 Self-pickup</label>
     </div>
-    ${medanForm("tarikh", t("Tarikh diperlukan", "Date needed"), `type="date" min="${hariIni()}"`)}
+    <p>${t("Tarikh diperlukan", "Date needed")}</p>
+    ${kotakKalendar("pilih")}
     <div id="alamatBox">
       <div class="dua">${medanForm("depan", t("Nama depan penerima", "Recipient first name"))}${medanForm("belakang", t("Nama akhir", "Last name"))}</div>
       ${medanForm("alamat", t("Alamat", "Address"), 'autocomplete="street-address"')}
@@ -198,7 +201,7 @@ function hantarPesanan(f) {
   const c = caj(f);
   let ralat = "";
   if (!v.nama.trim() || !telOk(v.telefon)) ralat = t("Isi nama dan nombor telefon yang sah.", "Enter your name and a valid phone number.");
-  else if (!v.tarikh || v.tarikh < hariIni()) ralat = t("Pilih tarikh yang sah.", "Choose a valid date.");
+  else if (!tarikhKosong(v.tarikh)) ralat = t("Pilih tarikh yang masih kosong.", "Choose an available date.");
   else if (pos && senaraiTroli().some(p => !p.pos)) ralat = t("Ada item yang tidak boleh dipos. Pilih self-pickup.", "An item cannot be posted. Choose self-pickup.");
   else if (pos && (!v.depan.trim() || !v.alamat.trim() || !v.bandar.trim() || !telOk(v.telPenerima))) ralat = t("Lengkapkan maklumat penerima.", "Complete the recipient details.");
   else if (pos && !/^\d{5}$/.test(v.poskod)) ralat = t("Poskod mesti 5 digit.", "Postcode must be 5 digits.");
@@ -295,6 +298,15 @@ function admin() {
   return `<div class="sempit"><h1>Admin Dashboard</h1>
     <p class="nota">${t("Perubahan di sini hanyalah draf. Muat turun fail, kemudian upload ke GitHub.", "Changes here are drafts. Download the file, then upload it to GitHub.")}</p>
 
+    <a class="btn penuh" href="#admin-kewangan">📊 ${t("Dashboard Kewangan", "Finance Dashboard")}</a>
+
+    <h2>${t("Tarikh tempahan", "Booking dates")}</h2>
+    <div class="kad">
+      <label>${t("Hari notis minimum (0 = boleh order hari sama)", "Minimum notice in days (0 = same day)")}<input id="hariAwal" inputmode="numeric" value="${drafJadual.data.awal}"></label>
+      ${kotakKalendar("admin")}
+      <button class="btn penuh" type="button" data-muat="jadual">${t("Muat turun", "Download")} jadual.js</button>
+    </div>
+
     <h2>${t("Status pos pelanggan", "Customer postage status")}</h2>
     <form id="borangJejak" class="kad">
       <label>${t("No. pesanan", "Order number")}<input name="pesanan" placeholder="FA-XXXXXX" autocapitalize="characters"></label>
@@ -338,7 +350,7 @@ function muatTurun(nama, isi) {
   a.download = nama;
   a.click();
 }
-const semulaAdmin = () => { const y = scrollY; $("#halaman").innerHTML = admin(); lukisItemAdmin(); scrollTo(0, y); };
+const semulaAdmin = () => { const y = scrollY; $("#halaman").innerHTML = admin(); lukisItemAdmin(); lukisSemuaKalendar(); scrollTo(0, y); };
 
 /* ---------- Laluan ---------- */
 function lukisRangka() {
@@ -356,7 +368,7 @@ function papar() {
   try { h = decodeURIComponent(h); } catch {}
   const [, laman, ...baki] = h.split("/");
   const arg = baki.join("/");
-  $("#halaman").innerHTML = h === "#admin" ? admin() :
+  $("#halaman").innerHTML = h === "#admin" ? admin() : h === "#admin-kewangan" ? kewangan() :
     laman === "c" ? katalog(arg) : laman === "p" ? butiran(arg) : laman === "search" ? carian() :
     laman === "custom" ? custom() : laman === "checkout" ? checkout() : laman === "order" ? pengesahan(arg) :
     laman === "track" ? jejak() : utama();
@@ -364,6 +376,8 @@ function papar() {
   lukisLaci();
   lukisRingkasan();
   if (h === "#admin") lukisItemAdmin();
+  if (h === "#admin-kewangan") { lukisKos(); lukisBarisJual(); }
+  lukisSemuaKalendar();
 }
 addEventListener("hashchange", () => { kuantiti = 1; laci(false); papar(); scrollTo(0, 0); });
 
@@ -371,11 +385,14 @@ $("#bahasa").addEventListener("click", () => {
   bahasa = t("en", "ms");
   simpan("fa_bahasa", bahasa);
   // simpan isian checkout semasa bertukar bahasa
-  const f = $("#checkout");
+  const f = $("#checkout") || $("#custom");
   const isian = f ? [...new FormData(f)] : [];
   papar();
-  const baru = $("#checkout");
-  if (baru) { isian.forEach(([k, v]) => { baru.elements[k].value = v; }); lukisRingkasan(); }
+  const baru = $("#checkout") || $("#custom");
+  if (baru) {
+    isian.forEach(([k, v]) => { if (k === "warna") baru.querySelector(`[name="warna"][value="${v}"]`).checked = true; else baru.elements[k].value = v; });
+    lukisRingkasan(); lukisSemuaKalendar();
+  }
 });
 $("#bukaTroli").addEventListener("click", () => laci(true));
 $("#tirai").addEventListener("click", () => laci(false));
@@ -410,6 +427,7 @@ document.addEventListener("click", e => {
     f.scrollIntoView();
   }
   if (d.muat === "data") muatTurun("data.js", `// Data kedai\nconst TETAPAN = ${JSON.stringify(draf.data, null, 1)};\n`);
+  if (d.muat === "jadual") muatTurun("jadual.js", `// Jadual tempahan (boleh dibaca umum)\nconst JADUAL = ${JSON.stringify(drafJadual.data, null, 1)};\n`);
   if (d.muat === "tracking") muatTurun("tracking.js", `// Status pos (boleh dibaca umum)\nconst TRACKING = ${JSON.stringify(drafJejak.data, null, 1)};\n`);
 });
 
@@ -426,8 +444,9 @@ document.addEventListener("submit", e => {
   if (f.id === "checkout") hantarPesanan(f);
   if (f.id === "jejak") $("#hasilJejak").innerHTML = hasilJejak(v.pesanan);
   if (f.id === "custom") {
+    if (!tarikhKosong(v.tarikh)) return alert(t("Pilih tarikh yang masih kosong.", "Choose an available date."));
     const warna = new FormData(f).getAll("warna").join(", ");
-    location.href = waUrl(`${t("Hai FA Petals Gallery! Saya ingin tempah custom bouquet.", "Hi FA Petals Gallery! I would like a custom bouquet.")}\n${t("Bajet", "Budget")}: RM ${v.bajet || "-"}\n${t("Warna (nombor carta)", "Colours (chart numbers)")}: ${warna || "-"}\n${t("Jenis bunga", "Flower type")}: ${v.jenis || "-"}\n${t("Nota", "Notes")}: ${v.nota || "-"}`);
+    location.href = waUrl(`${t("Hai FA Petals Gallery! Saya ingin tempah custom bouquet.", "Hi FA Petals Gallery! I would like a custom bouquet.")}\n${t("Bajet", "Budget")}: RM ${v.bajet || "-"}\n${t("Warna (nombor carta)", "Colours (chart numbers)")}: ${warna || "-"}\n${t("Jenis bunga", "Flower type")}: ${v.jenis || "-"}\n${t("Tarikh", "Date")}: ${v.tarikh}\n${t("Nota", "Notes")}: ${v.nota || "-"}`);
   }
   if (f.id === "borangJejak") {
     const id = v.pesanan.trim().toUpperCase();
@@ -450,6 +469,11 @@ document.addEventListener("submit", e => {
 });
 
 document.addEventListener("change", e => {
+  if (e.target.id === "hariAwal") {
+    const n = e.target.value.trim();
+    if (!/^\d{1,2}$/.test(n)) { alert(t("Masukkan nombor sahaja.", "Numbers only.")); return semulaAdmin(); }
+    drafJadual.data.awal = Number(n); simpan("fa_drafjadual", drafJadual);
+  }
   const { jenis, i, kunci } = e.target.dataset;
   if (!jenis) return;
   let nilai = e.target.type === "checkbox" ? e.target.checked : e.target.value.trim();
@@ -462,4 +486,5 @@ document.addEventListener("change", e => {
   simpan("fa_draf", draf);
 });
 
-papar();
+// Dipanggil selepas kalendar.js dan kewangan.js dimuatkan.
+addEventListener("DOMContentLoaded", papar);
